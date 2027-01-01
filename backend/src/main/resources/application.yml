@@ -20,7 +20,7 @@ app:
     access-token-expiry-ms: ${JWT_ACCESS_EXPIRY_MS:86400000}
     refresh-token-expiry-ms: ${JWT_REFRESH_EXPIRY_MS:604800000}
   cors:
-    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173}
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174,https://sakshipatil208.github.io}
   ai:
     provider: ${AI_PROVIDER:local-safe-tutor}
     api-key: ${AI_API_KEY:}

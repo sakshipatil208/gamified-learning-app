@@ -8,6 +8,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useI18n, Lang } from '../context/I18nContext';
 import { useTheme } from '../context/ThemeContext';
+import { isDemoToken } from '../lib/demoFallback';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
@@ -150,6 +151,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
+          {isDemoToken() && (
+            <div className="mb-4 px-4 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+              <span>Running in interactive <strong>Demo Mode</strong> (static GitHub Pages — backend not connected).</span>
+              <span className="text-[11px] opacity-80">Deploy <code>backend/</code> &amp; set <code>VITE_API_URL</code> for live MySQL sync.</span>
+            </div>
+          )}
           {children}
         </main>
       </div>

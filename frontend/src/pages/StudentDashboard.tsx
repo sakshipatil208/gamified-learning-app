@@ -9,6 +9,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip } from 'recha
 import { useAuth } from '../context/AuthContext';
 import { useI18n } from '../context/I18nContext';
 import { api } from '../lib/api';
+import { DEMO_OVERVIEW, DEMO_SUBJECTS } from '../lib/demoFallback';
 
 const MASCOTS = [
   { id: 'astro', emoji: '👨‍🚀', name: 'Astro' },
@@ -37,11 +38,11 @@ export default function StudentDashboard() {
   const [floatingReward, setFloatingReward] = useState('');
 
   const loadData = () => {
-    api.get('/gamification/overview').then((r) => setOverview(r.data)).catch(() => {});
+    api.get('/gamification/overview').then((r) => setOverview(r.data)).catch(() => setOverview(DEMO_OVERVIEW));
     const bId = user?.studentProfile?.boardId;
     const cId = user?.studentProfile?.classId;
     const qs = bId && cId ? `?boardId=${bId}&classId=${cId}` : '';
-    api.get(`/curriculum/subjects${qs}`).then((r) => setSubjects(r.data)).catch(() => {});
+    api.get(`/curriculum/subjects${qs}`).then((r) => setSubjects(r.data)).catch(() => setSubjects(DEMO_SUBJECTS));
   };
 
   useEffect(() => { loadData(); }, [user]);

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import { DEMO_USERS, isDemoToken } from '../lib/demoFallback';
 
 export interface UserProfile {
   id: number;
@@ -54,12 +55,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setUser(null);
         return;
       }
+      if (isDemoToken()) {
+        const cached = localStorage.getItem('eq_demo_user');
+        if (cached) { setUser(JSON.parse(cached)); return; }
+      }
       const { data } = await api.get('/auth/me');
       setUser(data);
     } catch {
-      setUser(null);
-      localStorage.removeItem('eq_access_token');
-      localStorage.removeItem('eq_refresh_token');
+      const cached = localStorage.getItem('eq_demo_user');
+      if (isDemoToken() && cached) {
+        setUser(JSON.parse(cached));
+      } else {
+        setUser(null);
+        localStorage.removeItem('eq_access_token');
+        localStorage.removeItem('eq_refresh_token');
+      }
     } finally {
       setLoading(false);
     }
@@ -68,24 +78,62 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { refreshUser(); }, []);
 
   const login = async (email: string, password: string) => {
-    const { data } = await api.post('/auth/login', { email, password });
-    localStorage.setItem('eq_access_token', data.accessToken);
-    localStorage.setItem('eq_refresh_token', data.refreshToken);
-    setUser(data.user);
-    return data.user as UserProfile;
+    try {
+      const { data } = await api.post('/auth/login', { email, password });
+      localStorage.setItem('eq_access_token', data.accessToken);
+      localStorage.setItem('eq_refresh_token', data.refreshToken);
+      localStorage.removeItem('eq_demo_user');
+      setUser(data.user);
+      return data.user as UserProfile;
+    } catch (err: any) {
+      // Only fall back to interactive Demo Mode when backend is unreachable (network/CORS/timeout)
+      if (!err.response) {
+        const key = email.trim().toLowerCase();
+        const demoUser = DEMO_USERS[key] || {
+          ...DEMO_USERS['student@eduquest.demo'],
+          email: key,
+          fullName: key.split('@')[0] || 'LumiLand Explorer',
+        };
+        localStorage.setItem('eq_access_token', 'DEMO_MODE_' + Date.now());
+        localStorage.setItem('eq_demo_user', JSON.stringify(demoUser));
+        setUser(demoUser as UserProfile);
+        return demoUser as UserProfile;
+      }
+      throw err;
+    }
   };
 
   const register = async (payload: Record<string, unknown>) => {
-    const { data } = await api.post('/auth/register', payload);
-    localStorage.setItem('eq_access_token', data.accessToken);
-    localStorage.setItem('eq_refresh_token', data.refreshToken);
-    setUser(data.user);
-    return data.user as UserProfile;
+    try {
+      const { data } = await api.post('/auth/register', payload);
+      localStorage.setItem('eq_access_token', data.accessToken);
+      localStorage.setItem('eq_refresh_token', data.refreshToken);
+      localStorage.removeItem('eq_demo_user');
+      setUser(data.user);
+      return data.user as UserProfile;
+    } catch (err: any) {
+      if (!err.response) {
+        const email = String(payload.email || 'explorer@lumiland.demo').toLowerCase();
+        const role = String(payload.role || 'STUDENT') as UserProfile['role'];
+        const demoUser: UserProfile = {
+          ...DEMO_USERS['student@eduquest.demo'],
+          email,
+          role,
+          fullName: String(payload.fullName || 'LumiLand Explorer'),
+        };
+        localStorage.setItem('eq_access_token', 'DEMO_MODE_' + Date.now());
+        localStorage.setItem('eq_demo_user', JSON.stringify(demoUser));
+        setUser(demoUser);
+        return demoUser;
+      }
+      throw err;
+    }
   };
 
   const logout = () => {
     localStorage.removeItem('eq_access_token');
     localStorage.removeItem('eq_refresh_token');
+    localStorage.removeItem('eq_demo_user');
     setUser(null);
   };
 

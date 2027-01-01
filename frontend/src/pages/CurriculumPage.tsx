@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, AlertTriangle, CheckCircle2, ArrowRight, FileCheck, X, Printer, Clock, Layers } from 'lucide-react';
 import { api } from '../lib/api';
+import { DEMO_BOARDS, DEMO_CLASSES, DEMO_SUBJECTS, DEMO_CHAPTERS } from '../lib/demoFallback';
 
 export default function CurriculumPage() {
   const [params] = useSearchParams();
@@ -19,9 +20,11 @@ export default function CurriculumPage() {
   const [modalLoading, setModalLoading] = useState(false);
 
   useEffect(() => {
-    api.get('/curriculum/boards').then((r) => setBoards(r.data));
-    api.get('/curriculum/classes').then((r) => setClasses(r.data));
-    api.get('/curriculum/coverage').then((r) => setCoverage(r.data));
+    api.get('/curriculum/boards').then((r) => setBoards(r.data)).catch(() => setBoards(DEMO_BOARDS));
+    api.get('/curriculum/classes').then((r) => setClasses(r.data)).catch(() => setClasses(DEMO_CLASSES));
+    api.get('/curriculum/coverage').then((r) => setCoverage(r.data)).catch(() => setCoverage({
+      totalSubjects: DEMO_SUBJECTS.length, verifiedTopics: 5, pendingVerificationTopics: 1, lessonCoveragePercent: 83.3,
+    }));
   }, []);
 
   useEffect(() => {
@@ -34,12 +37,20 @@ export default function CurriculumPage() {
       const target = (qSub && r.data.find((s: any) => String(s.id) === qSub)) || r.data[0];
       if (target) loadChapters(target);
       else { setSelectedSubject(null); setChapters([]); }
+    }).catch(() => {
+      const filtered = DEMO_SUBJECTS.filter((s) =>
+        (!boardId || String(s.board.id) === boardId) && (!classId || String(s.academicClass.id) === classId));
+      setSubjects(filtered);
+      if (filtered[0]) loadChapters(filtered[0]);
+      else { setSelectedSubject(null); setChapters([]); }
     });
   }, [boardId, classId, params]);
 
   const loadChapters = (s: any) => {
     setSelectedSubject(s);
-    api.get(`/curriculum/chapters/by-subject/${s.id}`).then((r) => setChapters(r.data));
+    api.get(`/curriculum/chapters/by-subject/${s.id}`)
+      .then((r) => setChapters(r.data))
+      .catch(() => setChapters(DEMO_CHAPTERS[s.id] || []));
   };
 
   const openSyllabusModal = (s: any) => {
@@ -48,7 +59,7 @@ export default function CurriculumPage() {
     setModalLoading(true);
     api.get(`/curriculum/chapters/by-subject/${s.id}`)
       .then((r) => { setChapters(r.data); setModalChapters(r.data); })
-      .catch(() => setModalChapters([]))
+      .catch(() => { const dc = DEMO_CHAPTERS[s.id] || []; setChapters(dc); setModalChapters(dc); })
       .finally(() => setModalLoading(false));
   };
 
