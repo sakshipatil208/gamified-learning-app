@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api';
-import { DEMO_USERS, isDemoToken } from '../lib/demoFallback';
+import { DEMO_USERS, DEMO_BOARDS, DEMO_CLASSES, isDemoToken } from '../lib/demoFallback';
 
 export interface UserProfile {
   id: number;
@@ -115,11 +115,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!err.response) {
         const email = String(payload.email || 'explorer@lumiland.demo').toLowerCase();
         const role = String(payload.role || 'STUDENT') as UserProfile['role'];
+        const board = DEMO_BOARDS.find((b) => b.id === Number(payload.boardId)) || DEMO_BOARDS[0];
+        const cls = DEMO_CLASSES.find((c) => c.id === Number(payload.classId)) || DEMO_CLASSES[7];
         const demoUser: UserProfile = {
-          ...DEMO_USERS['student@eduquest.demo'],
+          id: Date.now(),
           email,
           role,
           fullName: String(payload.fullName || 'LumiLand Explorer'),
+          preferredLanguage: String(payload.preferredLanguage || 'en'),
+          ...(role === 'STUDENT' ? {
+            studentProfile: {
+              ...DEMO_USERS['student@eduquest.demo'].studentProfile,
+              boardId: board.id,
+              boardName: board.name,
+              boardCode: board.code,
+              classId: cls.id,
+              className: cls.name,
+              uiMode: cls.uiMode as 'PLAYFUL' | 'EXPLORER',
+              xp: 0,
+              coins: 50,
+              level: 1,
+            },
+          } : {}),
         };
         localStorage.setItem('eq_access_token', 'DEMO_MODE_' + Date.now());
         localStorage.setItem('eq_demo_user', JSON.stringify(demoUser));

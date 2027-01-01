@@ -9,6 +9,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useI18n, Lang } from '../context/I18nContext';
 import { api } from '../lib/api';
+import { DEMO_BOARDS, DEMO_CLASSES } from '../lib/demoFallback';
 
 const DEMO_ACCOUNTS = [
   { label: 'Student', sub: 'Class 5 • Playful', email: 'student@eduquest.demo', emoji: '👨‍🚀', color: 'from-amber-400/25 to-orange-500/25 border-amber-300/40' },
@@ -54,14 +55,23 @@ export default function AuthPage() {
 
   useEffect(() => {
     api.get('/curriculum/boards').then((r) => {
-      setBoards(r.data);
-      if (r.data[0]) setBoardId(String(r.data[0].id));
-    }).catch(() => {});
+      const list = Array.isArray(r.data) && r.data.length > 0 ? r.data : DEMO_BOARDS;
+      setBoards(list);
+      if (list[0]) setBoardId(String(list[0].id));
+    }).catch(() => {
+      setBoards(DEMO_BOARDS);
+      setBoardId(String(DEMO_BOARDS[0].id));
+    });
     api.get('/curriculum/classes').then((r) => {
-      setClasses(r.data);
-      const c5 = r.data.find((c: any) => c.code === 'CLASS_5') || r.data[0];
+      const list = Array.isArray(r.data) && r.data.length > 0 ? r.data : DEMO_CLASSES;
+      setClasses(list);
+      const c5 = list.find((c: any) => c.code === 'CLASS_5') || list[0];
       if (c5) setClassId(String(c5.id));
-    }).catch(() => {});
+    }).catch(() => {
+      setClasses(DEMO_CLASSES);
+      const c5 = DEMO_CLASSES.find((c) => c.code === 'CLASS_5') || DEMO_CLASSES[0];
+      setClassId(String(c5.id));
+    });
   }, []);
 
   const redirectByRole = (r: string) => {
@@ -79,10 +89,20 @@ export default function AuthPage() {
         const u = await login(email, password);
         redirectByRole(u.role);
       } else if (mode === 'register') {
+        if (fullName.trim().length < 2) {
+          setError('Please enter your full name (at least 2 characters).');
+          setBusy(false);
+          return;
+        }
+        if (password.length < 6) {
+          setError('Password must be at least 6 characters long.');
+          setBusy(false);
+          return;
+        }
         const u = await register({
           email,
           password,
-          fullName,
+          fullName: fullName.trim(),
           role,
           preferredLanguage: lang,
           boardId: boardId ? Number(boardId) : undefined,
@@ -288,7 +308,12 @@ export default function AuthPage() {
               <button
                 key={m}
                 type="button"
-                onClick={() => { setMode(m); setError(''); setInfo(''); }}
+                onClick={() => {
+                  setMode(m); setError(''); setInfo('');
+                  if (m === 'register' && email.endsWith('@eduquest.demo')) {
+                    setEmail(''); setPassword('');
+                  }
+                }}
                 className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition ${
                   mode === m
                     ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md'
