@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans transition-colors duration-200;
+  }
+}
+
+.glass-card {
+  @apply bg-white/90 dark:bg-cosmos-900/85 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 rounded-2xl shadow-sm;
+}
+
+.playful-card {
+  @apply rounded-3xl border-2 border-indigo-200 dark:border-indigo-900/60 shadow-md;
+}

@@ -1,0 +1,11 @@
+boardCode,classCode,subjectName,chapterNumber,chapterTitle,topicOrder,topicTitle,sourceReference,verificationStatus
+MSB,CLASS_5,English,1,Building Vocabulary & Synonyms,1,Synonyms and Antonyms,Admin Sample CSV Pack,VERIFIED
+MSB,CLASS_5,English,2,Sentence Structure,1,Subject and Predicate,Admin Sample CSV Pack,PENDING_VERIFICATION
+MSB,CLASS_5,Marathi,1,व्याकरण ओळख,1,नाम आणि सर्वनाम,Admin Sample CSV Pack,PENDING_VERIFICATION
+MSB,CLASS_5,Hindi,1,भाषा परिचय,1,संज्ञा और सर्वनाम,Admin Sample CSV Pack,PENDING_VERIFICATION
+CBSE,CLASS_8,Mathematics,1,Rational Numbers,1,Properties of Rational Numbers,Admin Sample CSV Pack,VERIFIED
+CBSE,CLASS_8,Mathematics,2,Linear Equations,1,Solving One-Variable Equations,Admin Sample CSV Pack,PENDING_VERIFICATION
+CBSE,CLASS_8,Chemistry,1,Metals and Non-Metals,1,Physical Properties of Metals,Admin Sample CSV Pack,PENDING_VERIFICATION
+CBSE,CLASS_8,Computer Science,1,Algorithms & Flowcharts,1,Writing Simple Flowcharts,Admin Sample CSV Pack,VERIFIED
+CBSE,CLASS_10,Biology,1,Life Processes,1,Nutrition and Respiration,Admin Sample CSV Pack,PENDING_VERIFICATION
+CBSE,CLASS_10,Information Technology,1,Database Basics,1,Tables Keys and SQL Queries,Admin Sample CSV Pack,VERIFIED
