@@ -11,7 +11,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import {
   GradeTier, TIER_META, detectGradeTier, generateMathQuestion,
-  SCRAMBLE_BY_TIER, MYSTERY_BY_TIER,
+  SCRAMBLE_BY_TIER, MYSTERY_BY_TIER, SPEAKING_BY_TIER, pickNextNonRepeating,
 } from '../lib/gradeLevel';
 
 type GameDef = {
@@ -219,7 +219,7 @@ export default function GamesPage() {
   }, [speaking, speakSec]);
 
   const makeMathQ = () => {
-    setMathQ(generateMathQuestion(tier));
+    setMathQ((prev) => generateMathQuestion(tier, prev?.prompt));
   };
 
   const startMathBlitz = () => {
@@ -330,11 +330,30 @@ export default function GamesPage() {
     }, 850);
   };
 
+  const nextScramble = () => {
+    const list = SCRAMBLE_BY_TIER[tier];
+    setScrambleIdx((cur) => pickNextNonRepeating(`scramble_${tier}`, list.length, cur));
+    setScrambleInput('');
+  };
+
+  const nextMystery = () => {
+    const list = MYSTERY_BY_TIER[tier];
+    setCaseIdx((cur) => pickNextNonRepeating(`mystery_${tier}`, list.length, cur));
+    setMysteryAns('');
+  };
+
+  const nextSpeaking = () => {
+    const list = SPEAKING_BY_TIER[tier];
+    setPromptIdx((cur) => pickNextNonRepeating(`speak_${tier}`, list.length, cur));
+  };
+
   const scrambleList = SCRAMBLE_BY_TIER[tier];
   const curScramble = scrambleList[scrambleIdx % scrambleList.length];
   const scrambledText = curScramble.word.split('').sort((a, b) => a.localeCompare(b)).join(' ');
   const mysteryList = MYSTERY_BY_TIER[tier];
   const curCase = mysteryList[caseIdx % mysteryList.length];
+  const speakingList = SPEAKING_BY_TIER[tier];
+  const curPrompt = speakingList[promptIdx % speakingList.length];
   const categories = ['All', 'Arcade', 'STEM', 'Coding', 'Strategy', 'Finance', 'Nature', 'Reasoning', 'History'];
   const filteredGames = categoryFilter === 'All' ? GAMES : GAMES.filter((g) => g.category === categoryFilter);
   const sp = user?.studentProfile;
@@ -513,9 +532,8 @@ export default function GamesPage() {
               <button
                 onClick={() => {
                   if (scrambleInput.trim() === curScramble.word) {
-                    setScrambleMsg('Correct! Moving to next word!');
-                    setScrambleInput('');
-                    setScrambleIdx((i) => i + 1);
+                    setScrambleMsg('Correct! Loading a brand-new unseen word...');
+                    nextScramble();
                     claimGameReward('word-scramble', 95);
                   } else {
                     setScrambleMsg('Not quite! Check the hint and try again.');
@@ -721,7 +739,7 @@ export default function GamesPage() {
           <div className="space-y-4 max-w-xl">
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl font-extrabold">{curCase.title}</h2>
-              <button onClick={() => { setCaseIdx((i) => i + 1); setMysteryAns(''); }} className="text-xs font-bold text-rose-600 hover:underline">Next Case →</button>
+              <button onClick={nextMystery} className="text-xs font-bold text-rose-600 hover:underline">New Unseen Case →</button>
             </div>
             <p className="text-sm font-medium">{curCase.clue}</p>
             <div className="flex flex-wrap gap-2">
@@ -732,7 +750,14 @@ export default function GamesPage() {
                 </button>
               ))}
             </div>
-            <button onClick={() => mysteryAns === curCase.ans ? claimGameReward('mystery', 100) : setRewardMsg(`Hint: ${curCase.hint}`)}
+            <button onClick={() => {
+              if (mysteryAns === curCase.ans) {
+                claimGameReward('mystery', 100);
+                nextMystery();
+              } else {
+                setRewardMsg(`Hint: ${curCase.hint}`);
+              }
+            }}
               className="px-5 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">
               Solve Case
             </button>
@@ -796,14 +821,14 @@ export default function GamesPage() {
           <div className="space-y-4 max-w-xl">
             <h2 className="font-display text-xl font-extrabold">Confidence Academy: 30s Speaking Boost</h2>
             <div className="p-5 rounded-2xl bg-pink-50 dark:bg-pink-950/30 font-semibold text-base">
-              “{SPEAKING_PROMPTS[promptIdx % SPEAKING_PROMPTS.length]}”
+              “{curPrompt}”
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <button onClick={() => { setSpeakSec(30); setSpeaking(true); }} className="px-5 py-2.5 rounded-xl bg-pink-600 text-white text-sm font-bold">
                 {speaking ? `Speaking... ${speakSec}s` : '🎤 Start 30s Timer'}
               </button>
-              <button onClick={() => setPromptIdx((i) => i + 1)} className="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
-                New Prompt
+              <button onClick={nextSpeaking} className="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+                New Unseen Prompt
               </button>
             </div>
           </div>
