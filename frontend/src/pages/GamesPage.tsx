@@ -9,6 +9,10 @@ import {
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import {
+  GradeTier, TIER_META, detectGradeTier, generateMathQuestion,
+  SCRAMBLE_BY_TIER, MYSTERY_BY_TIER,
+} from '../lib/gradeLevel';
 
 type GameDef = {
   id: string;
@@ -128,7 +132,10 @@ export default function GamesPage() {
   const [mathTime, setMathTime] = useState(30);
   const [mathScore, setMathScore] = useState(0);
   const [mathCombo, setMathCombo] = useState(0);
-  const [mathQ, setMathQ] = useState<{ a: number; b: number; op: string; ans: number; opts: number[] } | null>(null);
+  const [mathQ, setMathQ] = useState<{ prompt: string; ans: number; opts: number[] } | null>(null);
+  const [tier, setTier] = useState<GradeTier>(() =>
+    detectGradeTier(user?.studentProfile?.className, user?.studentProfile?.classStage)
+  );
 
   // Word Scramble
   const [scrambleIdx, setScrambleIdx] = useState(0);
@@ -212,13 +219,7 @@ export default function GamesPage() {
   }, [speaking, speakSec]);
 
   const makeMathQ = () => {
-    const a = Math.floor(Math.random() * 12) + 2;
-    const b = Math.floor(Math.random() * 10) + 2;
-    const op = Math.random() > 0.45 ? '+' : '×';
-    const ans = op === '+' ? a + b : a * b;
-    const set = new Set<number>([ans]);
-    while (set.size < 4) set.add(Math.max(1, ans + Math.floor(Math.random() * 11) - 5));
-    setMathQ({ a, b, op, ans, opts: Array.from(set).sort(() => Math.random() - 0.5) });
+    setMathQ(generateMathQuestion(tier));
   };
 
   const startMathBlitz = () => {
@@ -329,13 +330,16 @@ export default function GamesPage() {
     }, 850);
   };
 
-  const curScramble = SCRAMBLE_WORDS[scrambleIdx % SCRAMBLE_WORDS.length];
+  const scrambleList = SCRAMBLE_BY_TIER[tier];
+  const curScramble = scrambleList[scrambleIdx % scrambleList.length];
   const scrambledText = curScramble.word.split('').sort((a, b) => a.localeCompare(b)).join(' ');
-  const curCase = MYSTERY_CASES[caseIdx % MYSTERY_CASES.length];
+  const mysteryList = MYSTERY_BY_TIER[tier];
+  const curCase = mysteryList[caseIdx % mysteryList.length];
   const categories = ['All', 'Arcade', 'STEM', 'Coding', 'Strategy', 'Finance', 'Nature', 'Reasoning', 'History'];
   const filteredGames = categoryFilter === 'All' ? GAMES : GAMES.filter((g) => g.category === categoryFilter);
   const sp = user?.studentProfile;
   const xpPct = Math.min(100, Math.round((((overview?.xp ?? sp?.xp ?? 0) % 200) / 200) * 100));
+  const tierMeta = TIER_META[tier];
 
   return (
     <div className="space-y-6 relative">
@@ -369,6 +373,20 @@ export default function GamesPage() {
           </div>
           <div className="w-64 h-2 bg-white/20 rounded-full mt-3 overflow-hidden">
             <div className="h-full bg-amber-300 rounded-full transition-all duration-500" style={{ width: `${xpPct}%` }} />
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 mt-3">
+            <span className="text-[10px] font-extrabold uppercase text-indigo-100 mr-1">Difficulty Tier:</span>
+            {(['FOUNDATION', 'EARLY', 'PRIMARY', 'MIDDLE', 'SECONDARY'] as GradeTier[]).map((gt) => (
+              <button
+                key={gt}
+                onClick={() => { setTier(gt); setMathRunning(false); setScrambleIdx(0); setCaseIdx(0); setMysteryAns(''); setScrambleMsg(''); }}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-extrabold border transition ${
+                  tier === gt ? 'bg-amber-300 text-slate-900 border-amber-200 shadow-sm' : 'bg-white/10 text-white border-white/20 hover:bg-white/20'
+                }`}
+              >
+                {TIER_META[gt].grades}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -452,8 +470,8 @@ export default function GamesPage() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-extrabold">Math Speed Blitz</h2>
-                <p className="text-sm text-slate-500">Answer fast! Get 3+ right in a row for <strong>2× Combo Points</strong>!</p>
+                <h2 className="font-display text-xl font-extrabold">Math Speed Blitz <span className="ml-2 text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{tierMeta.grades} • {tierMeta.label}</span></h2>
+                <p className="text-sm text-slate-500">Adapted automatically for <strong>{tierMeta.grades}</strong>! Get 3+ right in a row for <strong>2× Combo Points</strong>.</p>
               </div>
               <div className="flex gap-2 text-xs font-extrabold">
                 <span className="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800">⏱ {mathTime}s</span>
@@ -467,8 +485,8 @@ export default function GamesPage() {
               </button>
             ) : mathQ && (
               <div className="space-y-4">
-                <div className="text-4xl font-display font-extrabold text-center py-6 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40">
-                  {mathQ.a} {mathQ.op} {mathQ.b} = ?
+                <div className="text-3xl sm:text-4xl font-display font-extrabold text-center py-6 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40">
+                  {mathQ.prompt}
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {mathQ.opts.map((o) => (
