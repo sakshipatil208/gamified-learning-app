@@ -132,7 +132,7 @@ export default function StudentDashboard() {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-[11px] font-bold mb-2">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>{sp?.className || 'Explorer'} • {sp?.boardCode || 'EDUQUEST'} • Code: {sp?.studentCode}</span>
+                <span>{sp?.className || 'Explorer'} • {sp?.boardCode || 'LUMILAND'} • Code: {sp?.studentCode}</span>
               </div>
               <h1 className="font-display text-2xl md:text-3xl font-extrabold">
                 {t('welcome')}, {user?.fullName.split(' ')[0]}! 🎉

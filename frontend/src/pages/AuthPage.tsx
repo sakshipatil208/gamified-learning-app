@@ -164,9 +164,11 @@ export default function AuthPage() {
             {/* Brand Header */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 via-pink-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-indigo-500/40">
-                  <Sparkles className="w-6 h-6 text-white" />
-                </div>
+                <img
+                  src={`${import.meta.env.BASE_URL}lumiland-logo.jpg`}
+                  alt="LumiLand Logo"
+                  className="w-12 h-12 rounded-2xl object-cover shadow-lg shadow-indigo-500/40 border border-white/25"
+                />
                 <div>
                   <h1 className="font-display font-extrabold text-xl tracking-tight">{t('brand')}</h1>
                   <p className="text-xs text-indigo-200 font-medium">{t('tagline')}</p>
@@ -430,7 +432,7 @@ export default function AuthPage() {
                 {busy
                   ? 'Launching...'
                   : mode === 'login'
-                  ? 'Launch EduQuest'
+                  ? 'Launch LumiLand'
                   : mode === 'register'
                   ? 'Create My Account'
                   : demoTokenShown

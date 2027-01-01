@@ -1,4 +1,4 @@
-# EDUQUEST – THE LEARNING UNIVERSE
+# LumiLand – The Learning Universe
 
 **Live Frontend (GitHub Pages):** https://sakshipatil208.github.io/gamified-learning-app/
 

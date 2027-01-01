@@ -44,9 +44,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-white/95 dark:bg-cosmos-900/95 backdrop-blur-lg border-r border-slate-200 dark:border-slate-800 transform transition-transform lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200 dark:border-slate-800">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-amber-500 flex items-center justify-center text-white shadow-md">
-              <Sparkles className="w-5 h-5" />
-            </div>
+            <img
+              src={`${import.meta.env.BASE_URL}lumiland-logo.jpg`}
+              alt="LumiLand Logo"
+              className="w-9 h-9 rounded-xl object-cover shadow-md border border-indigo-200/60 dark:border-indigo-700/60"
+            />
             <div>
               <div className="font-display font-extrabold text-sm tracking-tight bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                 {t('brand')}

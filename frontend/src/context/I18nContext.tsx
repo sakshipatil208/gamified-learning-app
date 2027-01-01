@@ -4,7 +4,7 @@ export type Lang = 'en' | 'mr' | 'hi';
 
 const dict: Record<Lang, Record<string, string>> = {
   en: {
-    brand: 'EDUQUEST',
+    brand: 'LumiLand',
     tagline: 'The Learning Universe',
     dashboard: 'Dashboard',
     galaxy: 'Learning Galaxy',
@@ -32,7 +32,7 @@ const dict: Record<Lang, Record<string, string>> = {
     explorerMode: 'Explorer Mode (6th–10th)',
   },
   mr: {
-    brand: 'एज्यूक्वेस्ट',
+    brand: 'लुमीलँड',
     tagline: 'शिक्षणाचे विश्व',
     dashboard: 'डॅशबोर्ड',
     galaxy: 'लर्निंग गॅलॅक्सी',
@@ -60,7 +60,7 @@ const dict: Record<Lang, Record<string, string>> = {
     explorerMode: 'एक्सप्लोरर मोड (६वी–१०वी)',
   },
   hi: {
-    brand: 'एजुक्वेस्ट',
+    brand: 'लूमीलैंड',
     tagline: 'सीखने की दुनिया',
     dashboard: 'डैशबोर्ड',
     galaxy: 'लर्निंग गैलेक्सी',
