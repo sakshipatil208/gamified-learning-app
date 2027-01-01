@@ -43,7 +43,7 @@ export default function App() {
     <ThemeProvider>
       <I18nProvider>
         <AuthProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Routes>
               <Route path="/auth" element={<AuthPage />} />
               <Route path="/" element={<HomeRedirect />} />
