@@ -1,5 +1,7 @@
 # EDUQUEST – THE LEARNING UNIVERSE
 
+**Live Frontend (GitHub Pages):** https://sakshipatil208.github.io/gamified-learning-app/
+
 A full-stack, AI-powered, gamified educational platform for **Nursery to 10th Standard** supporting **Maharashtra State Board**, **CBSE**, and extensible curricula.
 
 ## Architecture
