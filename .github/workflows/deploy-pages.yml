@@ -37,7 +37,7 @@ jobs:
       - name: Build frontend for GitHub Pages
         env:
           VITE_BASE_PATH: /gamified-learning-app/
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8085/api' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://lumiland-backend.onrender.com/api' }}
         run: |
           npm run build
           cp dist/index.html dist/404.html
