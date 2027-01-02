@@ -1,14 +1,10 @@
 import axios from 'axios';
 
-const API_BASE = import.meta.env.VITE_API_URL || (
-  import.meta.env.PROD
-    ? 'https://lumiland-backend.onrender.com/api'
-    : 'http://localhost:8085/api'
-);
+const API_BASE = import.meta.env.VITE_API_URL || 'https://lumiland-backend.onrender.com/api';
 
 export const api = axios.create({
   baseURL: API_BASE,
-  timeout: 15000,
+  timeout: 20000,
   headers: { 'Content-Type': 'application/json' },
 });
 
