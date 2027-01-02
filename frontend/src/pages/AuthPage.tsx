@@ -11,14 +11,6 @@ import { useI18n, Lang } from '../context/I18nContext';
 import { api } from '../lib/api';
 import { DEMO_BOARDS, DEMO_CLASSES } from '../lib/demoFallback';
 
-const DEMO_ACCOUNTS = [
-  { label: 'Student', sub: 'Class 5 • Playful', email: 'student@eduquest.demo', emoji: '👨‍🚀', color: 'from-amber-400/25 to-orange-500/25 border-amber-300/40' },
-  { label: 'Explorer', sub: 'Class 8 • CBSE', email: 'explorer@eduquest.demo', emoji: '🧑‍🔬', color: 'from-sky-400/25 to-indigo-500/25 border-sky-300/40' },
-  { label: 'Parent', sub: 'Controls & Reports', email: 'parent@eduquest.demo', emoji: '👪', color: 'from-emerald-400/25 to-teal-500/25 border-emerald-300/40' },
-  { label: 'Teacher', sub: 'Batches & Quizzes', email: 'teacher@eduquest.demo', emoji: '🎓', color: 'from-purple-400/25 to-fuchsia-500/25 border-purple-300/40' },
-  { label: 'Admin', sub: 'Syllabus & Audit', email: 'admin@eduquest.demo', emoji: '🛡️', color: 'from-rose-400/25 to-pink-500/25 border-rose-300/40' },
-];
-
 const STARS = [
   { top: '8%', left: '12%', size: 3, delay: 0 },
   { top: '18%', left: '42%', size: 2, delay: 0.6 },
@@ -36,8 +28,8 @@ export default function AuthPage() {
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
-  const [email, setEmail] = useState('student@eduquest.demo');
-  const [password, setPassword] = useState('EduQuest@123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [fullName, setFullName] = useState('');
   const [role, setRole] = useState<'STUDENT' | 'PARENT' | 'TEACHER'>('STUDENT');
@@ -240,37 +232,6 @@ export default function AuthPage() {
                     <div className="font-bold">{f.title}</div>
                     <div className="text-[11px] text-indigo-100/75">{f.sub}</div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Interactive Role Quick-Fill Cards */}
-          <div className="mt-8 pt-5 border-t border-white/15 relative z-10">
-            <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] uppercase tracking-wider text-indigo-200 font-extrabold">
-                Instant Demo Login (Password: EduQuest@123)
-              </span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 font-bold">Non-Prod</span>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              {DEMO_ACCOUNTS.map((d) => {
-                const active = mode === 'login' && email === d.email;
-                return (
-                  <motion.button
-                    key={d.email}
-                    type="button"
-                    whileHover={{ y: -2, scale: 1.03 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => { setMode('login'); setEmail(d.email); setPassword('EduQuest@123'); setError(''); }}
-                    className={`p-2.5 rounded-2xl bg-gradient-to-br ${d.color} border text-left transition ${
-                      active ? 'ring-2 ring-amber-300 shadow-lg' : 'opacity-85 hover:opacity-100'
-                    }`}
-                  >
-                    <div className="text-lg leading-none">{d.emoji}</div>
-                    <div className="text-xs font-extrabold mt-1.5">{d.label}</div>
-                    <div className="text-[9px] text-white/80 truncate">{d.sub}</div>
-                  </motion.button>
                 );
               })}
             </div>
