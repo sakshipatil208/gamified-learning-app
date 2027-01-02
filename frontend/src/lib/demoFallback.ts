@@ -110,16 +110,30 @@ export const DEMO_CHAPTERS: Record<number, any[]> = {
   }],
 };
 
+const DAILY_MISSION_POOL = [
+  { id: 1, code: 'DAILY_LESSON', title: 'Explore a Lesson', description: 'Open and complete 1 topic lesson today.', targetCount: 1, currentCount: 0, completed: false, xpReward: 40, coinReward: 20 },
+  { id: 2, code: 'DAILY_QUIZ', title: 'Quiz Challenger', description: 'Complete 1 quiz or chapter test today.', targetCount: 1, currentCount: 0, completed: false, xpReward: 50, coinReward: 25 },
+  { id: 3, code: 'DAILY_GAME', title: 'Play & Learn', description: 'Finish 1 interactive learning game mission.', targetCount: 1, currentCount: 0, completed: false, xpReward: 35, coinReward: 15 },
+  { id: 4, code: 'DAILY_MATH_BLITZ', title: 'Math Blitz Hero', description: 'Beat the 30-second Math Speed Blitz arcade.', targetCount: 1, currentCount: 0, completed: false, xpReward: 45, coinReward: 20 },
+  { id: 5, code: 'DAILY_WORD_QUEST', title: 'Word Master', description: 'Unscramble a new vocabulary word in Word Scramble.', targetCount: 1, currentCount: 0, completed: false, xpReward: 35, coinReward: 20 },
+  { id: 6, code: 'DAILY_MYSTERY', title: 'Mystery Detective', description: 'Solve 1 unseen detective case in Mystery Missions.', targetCount: 1, currentCount: 0, completed: false, xpReward: 50, coinReward: 25 },
+  { id: 7, code: 'DAILY_ECO', title: 'Eco Planet Saver', description: 'Complete an Eco Warriors sustainability mission.', targetCount: 1, currentCount: 0, completed: false, xpReward: 40, coinReward: 20 },
+  { id: 8, code: 'DAILY_CODE', title: 'CodeQuest Builder', description: 'Program the rover to reach the star in CodeQuest.', targetCount: 1, currentCount: 0, completed: false, xpReward: 45, coinReward: 25 },
+];
+
+export function getDailyMissionsForToday() {
+  const daySeed = Math.floor(Date.now() / 86400000);
+  const start = (daySeed * 3) % DAILY_MISSION_POOL.length;
+  return [0, 1, 2].map((offset) => DAILY_MISSION_POOL[(start + offset) % DAILY_MISSION_POOL.length]);
+}
+
 export const DEMO_OVERVIEW = {
   xp: 240,
   coins: 135,
   level: 2,
   currentStreak: 4,
-  missions: [
-    { id: 1, code: 'DAILY_LESSON', title: 'Explore a Lesson', description: 'Open and complete 1 topic lesson today.', targetCount: 1, currentCount: 0, completed: false, xpReward: 40, coinReward: 20 },
-    { id: 2, code: 'DAILY_QUIZ', title: 'Quiz Challenger', description: 'Complete 1 quiz or chapter test today.', targetCount: 1, currentCount: 0, completed: false, xpReward: 50, coinReward: 25 },
-    { id: 3, code: 'DAILY_GAME', title: 'Play & Learn', description: 'Finish 1 interactive learning game mission.', targetCount: 1, currentCount: 0, completed: false, xpReward: 35, coinReward: 15 },
-  ],
+  dailyMissionDate: new Date().toISOString().slice(0, 10),
+  missions: getDailyMissionsForToday(),
   achievements: [
     { code: 'FIRST_100_XP', title: 'Rising Star', description: 'Earned your first 100 XP!' },
   ],

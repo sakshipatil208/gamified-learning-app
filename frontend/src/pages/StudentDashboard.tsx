@@ -273,7 +273,7 @@ export default function StudentDashboard() {
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-display font-extrabold text-lg flex items-center gap-2">🎯 {t('dailyMissions')}</h2>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-              Verified Rewards
+              {overview?.dailyMissionDate || new Date().toISOString().slice(0, 10)} • Rotates Daily
             </span>
           </div>
           <div className="space-y-3">

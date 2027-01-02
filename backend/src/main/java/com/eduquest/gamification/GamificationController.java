@@ -50,14 +50,19 @@ public class GamificationController {
         StudentProfile sp = studentRepo.findByUserId(user.getId())
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Student profile not found"));
 
-        String todayKey = LocalDate.now().toString();
-        List<Mission> allMissions = missionRepo.findAll();
+        LocalDate today = LocalDate.now();
+        String todayKey = today.toString();
+        List<Mission> allMissions = new ArrayList<>(missionRepo.findAll());
+        // Deterministic daily shuffle: rotates a fresh set of 3 missions every single day
+        Collections.shuffle(allMissions, new Random(today.toEpochDay()));
+        List<Mission> todaysMissions = allMissions.subList(0, Math.min(3, allMissions.size()));
+
         Map<Long, MissionProgress> mpMap = new HashMap<>();
         for (MissionProgress mp : missionProgressRepo.findByStudentIdAndPeriodKey(sp.getId(), todayKey)) {
             mpMap.put(mp.getMission().getId(), mp);
         }
 
-        List<Map<String, Object>> missionsOut = allMissions.stream().map(m -> {
+        List<Map<String, Object>> missionsOut = todaysMissions.stream().map(m -> {
             MissionProgress mp = mpMap.get(m.getId());
             Map<String, Object> row = new HashMap<>();
             row.put("id", m.getId());
@@ -102,6 +107,7 @@ public class GamificationController {
         resp.put("currentStreak", streak.getCurrentStreak());
         resp.put("longestStreak", streak.getLongestStreak());
         resp.put("missions", missionsOut);
+        resp.put("dailyMissionDate", todayKey);
         resp.put("achievements", unlocked.stream().map(sa -> Map.of(
                 "code", sa.getAchievement().getCode(),
                 "title", sa.getAchievement().getTitle(),
